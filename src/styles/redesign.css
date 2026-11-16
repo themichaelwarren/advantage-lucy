@@ -1842,17 +1842,23 @@ time,
 .music-tabs button:hover { background: color-mix(in srgb, var(--pop) 30%, transparent); }
 .music-tabs button.active { background: var(--text); color: var(--bg); }
 .music-tools { display: flex; align-items: center; gap: 0.6rem; margin-left: auto; }
+.music-tools .view-label { display: none; }
 .music-sort { height: 2.2rem; padding: 0 2.2rem 0 1rem; font-size: 0.88rem; background-position: right 0.85rem center; }
 /* Phones: tabs, sort and view on one row. The view switch shows only the
    view you'd switch to, so it's one button instead of two. */
 @media (max-width: 560px) {
-  .music-tabs-bar { flex-wrap: nowrap; gap: 0.4rem; }
+  .music-tabs-bar { flex-wrap: nowrap; gap: 0.35rem; }
   .music-tabs { gap: 0.1rem; padding: 0.2rem; flex-shrink: 0; }
-  .music-tabs button { padding: 0.4rem 0.7rem; font-size: 0.88rem; }
+  .music-tabs button { padding: 0.4rem 0.6rem; font-size: 0.88rem; }
   .music-count { margin-left: 0.25rem; }
-  .music-tools { gap: 0.4rem; min-width: 0; }
+  .music-tools { gap: 0.35rem; min-width: 0; }
   .music-sort { min-width: 0; flex-shrink: 1; text-overflow: ellipsis; padding: 0 1.7rem 0 0.75rem; background-position: right 0.65rem center; }
   .music-tools .view-toggle button.active { display: none; }
+  /* …and says its name instead of an icon, so ☰ doesn't read as a menu */
+  .music-tools .view-toggle button { width: auto; padding: 0 0.75rem; color: var(--text); font-family: var(--font-display); font-weight: 600; font-size: 0.85rem; white-space: nowrap; }
+  .music-tools .view-toggle button:hover { transform: none; }
+  .music-tools .view-label { display: inline; }
+  .music-tools .view-toggle svg { display: none; }
 }
 /* Smallest phones: the counts make room for the sort's words */
 @media (max-width: 380px) { .music-tabs .music-count { display: none; } }
