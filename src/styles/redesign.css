@@ -1843,6 +1843,19 @@ time,
 .music-tabs button.active { background: var(--text); color: var(--bg); }
 .music-tools { display: flex; align-items: center; gap: 0.6rem; margin-left: auto; }
 .music-sort { height: 2.2rem; padding: 0 2.2rem 0 1rem; font-size: 0.88rem; background-position: right 0.85rem center; }
+/* Phones: tabs, sort and view on one row. The view switch shows only the
+   view you'd switch to, so it's one button instead of two. */
+@media (max-width: 560px) {
+  .music-tabs-bar { flex-wrap: nowrap; gap: 0.4rem; }
+  .music-tabs { gap: 0.1rem; padding: 0.2rem; flex-shrink: 0; }
+  .music-tabs button { padding: 0.4rem 0.7rem; font-size: 0.88rem; }
+  .music-count { margin-left: 0.25rem; }
+  .music-tools { gap: 0.4rem; min-width: 0; }
+  .music-sort { min-width: 0; flex-shrink: 1; text-overflow: ellipsis; padding: 0 1.7rem 0 0.75rem; background-position: right 0.65rem center; }
+  .music-tools .view-toggle button.active { display: none; }
+}
+/* Smallest phones: the counts make room for the sort's words */
+@media (max-width: 380px) { .music-tabs .music-count { display: none; } }
 .music-count { margin-left: 0.4rem; font-weight: 500; opacity: 0.6; font-size: 0.85em; }
 .music-results { margin-bottom: 2.4rem; }
 .music-results .section-label { margin-bottom: 0.6rem; }
