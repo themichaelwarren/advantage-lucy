@@ -10,6 +10,9 @@ import { useQueryParam } from '../hooks/useQueryParam';
 import PageTitle from '../components/PageTitle';
 import { songTitle, songAltTitle, compareSongs, songSearchText, songQuery, localTitle, altTitle } from '../utils/songTitles';
 
+type ReleaseSort = 'new' | 'old' | 'title';
+const RELEASE_SORTS: ReleaseSort[] = ['new', 'old', 'title'];
+
 interface Props {
   locale: Locale;
 }
@@ -17,8 +20,8 @@ interface Props {
 /**
  * Discography. Releases (list or cards) or every song A–Z, plus one search
  * box that finds songs and releases, including releases by any track on
- * them. Tab and search live in the URL (?tab=songs&q=…), so links can
- * go straight to them.
+ * them. Tab, sort and search live in the URL (?tab=songs&sort=old&q=…), so
+ * links can go straight to them. Releases: newest first unless asked.
  */
 export default function Music({ locale }: Props) {
   const s = t(locale);
@@ -29,6 +32,8 @@ export default function Music({ locale }: Props) {
   const [view, setView] = useState<'list' | 'card'>('list');
   const [params, setParams] = useSearchParams();
   const tab = params.get('tab') === 'songs' ? 'songs' : 'releases';
+  const sortParam = params.get('sort') as ReleaseSort;
+  const sort: ReleaseSort = RELEASE_SORTS.includes(sortParam) ? sortParam : 'new';
   const [query, setQuery] = useQueryParam('q');
   const q = normalize(query);
 
@@ -72,16 +77,24 @@ export default function Music({ locale }: Props) {
     const sq = songQuery(query);
     return sq ? sortedSongs.filter(x => songSearchText(x).includes(sq)) : sortedSongs;
   }, [query, sortedSongs]);
+  // 新しい順 / 古い順 / title (A–Z on English pages, 50音順 by 読み on Japanese ones)
+  const sortedAlbums = useMemo(() => {
+    const when = (a: Album) => a.date || a.year || '';
+    const byTitle = compareSongs(locale);
+    return [...albums].sort((x, y) => sort === 'title' ? byTitle(x, y) || when(x).localeCompare(when(y))
+      : (sort === 'old' ? 1 : -1) * (when(x).localeCompare(when(y)) || byTitle(x, y)));
+  }, [albums, sort, locale]);
+
   const releaseMatches = useMemo(() => {
-    if (!q) return albums.map(a => ({ album: a, tracks: [] as string[] }));
-    return albums
+    if (!q) return sortedAlbums.map(a => ({ album: a, tracks: [] as string[] }));
+    return sortedAlbums
       .map(a => {
         const own = songSearchText(a).includes(songQuery(query)) || [a.label, a.year, a.number].some(x => x && normalize(x).includes(q));
         const tracks = (tracksOf.get(a.title) || []).filter(x => normalize(x).includes(q));
         return own || tracks.length ? { album: a, tracks: own ? [] : tracks } : null;
       })
       .filter((x): x is { album: Album; tracks: string[] } => !!x);
-  }, [q, albums, tracksOf]);
+  }, [q, sortedAlbums, tracksOf]);
 
   if (loading) return <PageLoader locale={locale} />;
 
@@ -202,6 +215,17 @@ export default function Music({ locale }: Props) {
               ))}
             </div>
             {tab === 'releases' && (
+              <div className="music-tools">
+              <select
+                className="tl-jump music-sort"
+                value={sort}
+                onChange={e => setParam('sort', e.target.value === 'new' ? '' : e.target.value)}
+                aria-label={s.music.sortLabel}
+              >
+                <option value="new">{s.music.sortNew}</option>
+                <option value="old">{s.music.sortOld}</option>
+                <option value="title">{s.music.sortTitle}</option>
+              </select>
               <div className="view-toggle">
                 <button className={view === 'card' ? 'active' : ''} onClick={() => setView('card')} aria-pressed={view === 'card'} aria-label="Cards">
                   <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3A1.5 1.5 0 0 1 7 2.5v3A1.5 1.5 0 0 1 5.5 7h-3A1.5 1.5 0 0 1 1 5.5v-3zm8 0A1.5 1.5 0 0 1 10.5 1h3A1.5 1.5 0 0 1 15 2.5v3A1.5 1.5 0 0 1 13.5 7h-3A1.5 1.5 0 0 1 9 5.5v-3zm-8 8A1.5 1.5 0 0 1 2.5 9h3A1.5 1.5 0 0 1 7 10.5v3A1.5 1.5 0 0 1 5.5 15h-3A1.5 1.5 0 0 1 1 13.5v-3zm8 0A1.5 1.5 0 0 1 10.5 9h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 13.5v-3z"/></svg>
@@ -209,6 +233,7 @@ export default function Music({ locale }: Props) {
                 <button className={view === 'list' ? 'active' : ''} onClick={() => setView('list')} aria-pressed={view === 'list'} aria-label="List">
                   <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path fillRule="evenodd" d="M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5zm0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5zm0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5z"/></svg>
                 </button>
+              </div>
               </div>
             )}
           </div>

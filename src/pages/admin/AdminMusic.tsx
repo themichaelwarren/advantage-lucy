@@ -43,7 +43,7 @@ export default function AdminMusic() {
   const { setlists } = useAllSetlists();
   const [linkState, setLinkState] = useState<Record<string, LinkState>>({});
   useEffect(() => { getLinkCheck().then(r => setLinkState(r.listen)).catch(() => {}); }, []);
-  const ui = useListPrefs<string, Sort, View>('releases-v2', { filter: 'all', sort: 'date-desc', view: 'list' });
+  const ui = useListPrefs<string, Sort, View>('releases-v3', { filter: 'all', sort: 'date-desc', view: 'list' });
   const sort: Sort = COLS.some(c => ui.sort === c || ui.sort === `${c}-desc`) ? ui.sort : 'date-desc';
   const col = sort.replace(/-desc$/, '') as Col;
   const desc = sort.endsWith('-desc');

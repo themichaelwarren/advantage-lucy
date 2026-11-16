@@ -1824,7 +1824,7 @@ time,
    MUSIC: search + Releases | Songs
    ============================================================ */
 .music-toolbar { margin-bottom: 1.6rem; }
-.music-tabs-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.4rem; }
+.music-tabs-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.7rem 1rem; margin-bottom: 1.4rem; }
 .music-tabs { display: inline-flex; gap: 0.3rem; padding: 0.25rem; border: 1.5px solid var(--border); border-radius: var(--pill); background: var(--surface); }
 .music-tabs button {
   font: inherit;
@@ -1841,6 +1841,8 @@ time,
 }
 .music-tabs button:hover { background: color-mix(in srgb, var(--pop) 30%, transparent); }
 .music-tabs button.active { background: var(--text); color: var(--bg); }
+.music-tools { display: flex; align-items: center; gap: 0.6rem; margin-left: auto; }
+.music-sort { height: 2.2rem; padding: 0 2.2rem 0 1rem; font-size: 0.88rem; background-position: right 0.85rem center; }
 .music-count { margin-left: 0.4rem; font-weight: 500; opacity: 0.6; font-size: 0.85em; }
 .music-results { margin-bottom: 2.4rem; }
 .music-results .section-label { margin-bottom: 0.6rem; }
