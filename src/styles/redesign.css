@@ -1849,13 +1849,13 @@ time,
 @media (max-width: 560px) {
   .music-tabs-bar { flex-wrap: nowrap; gap: 0.35rem; }
   .music-tabs { gap: 0.1rem; padding: 0.2rem; flex-shrink: 0; }
-  .music-tabs button { padding: 0.4rem 0.6rem; font-size: 0.88rem; }
+  .music-tabs button { padding: 0.4rem 0.55rem; font-size: 0.88rem; }
   .music-count { margin-left: 0.25rem; }
   .music-tools { gap: 0.35rem; min-width: 0; }
   .music-sort { min-width: 0; flex-shrink: 1; text-overflow: ellipsis; padding: 0 1.7rem 0 0.75rem; background-position: right 0.65rem center; }
   .music-tools .view-toggle button.active { display: none; }
   /* …and says its name instead of an icon, so ☰ doesn't read as a menu */
-  .music-tools .view-toggle button { width: auto; padding: 0 0.75rem; color: var(--text); font-family: var(--font-display); font-weight: 600; font-size: 0.85rem; white-space: nowrap; }
+  .music-tools .view-toggle button { width: auto; padding: 0 0.65rem; color: var(--text); font-family: var(--font-display); font-weight: 600; font-size: 0.85rem; white-space: nowrap; }
   .music-tools .view-toggle button:hover { transform: none; }
   .music-tools .view-label { display: inline; }
   .music-tools .view-toggle svg { display: none; }
