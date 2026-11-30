@@ -96,6 +96,14 @@ main {
 .site-logo:has(.site-logo-mark) {
   filter: drop-shadow(0.5px 0 0 currentColor) drop-shadow(-0.5px 0 0 currentColor) drop-shadow(0 0.5px 0 currentColor) drop-shadow(0 -0.5px 0 currentColor);
 }
+/* Phones: the logo a little bigger, its outline finer (the letters are
+   drawn with fewer pixels, so half a pixel reads heavier there) */
+@media (max-width: 600px) {
+  .site-logo-mark { height: 1.8em; }
+  .site-logo:has(.site-logo-mark) {
+    filter: drop-shadow(0.25px 0 0 currentColor) drop-shadow(-0.25px 0 0 currentColor) drop-shadow(0 0.25px 0 currentColor) drop-shadow(0 -0.25px 0 currentColor);
+  }
+}
 
 .nav-main,
 .nav-main:is(*) {
