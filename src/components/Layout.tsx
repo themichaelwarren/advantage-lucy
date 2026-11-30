@@ -4,8 +4,7 @@ import type { Locale } from '../i18n/translations';
 import { t } from '../i18n/translations';
 
 import { pickAccent } from '../utils/palette';
-import { getSiteSettings } from '../services/sheetsService';
-import { logoById } from '../utils/logos';
+import { useSiteLogo } from '../hooks/useSiteLogo';
 import ThemeToggle from './ThemeToggle';
 import AdminShortcut from './AdminShortcut';
 
@@ -70,17 +69,7 @@ export default function Layout({ locale }: Props) {
     return () => { document.removeEventListener('keydown', onKey); document.documentElement.classList.remove('menu-open'); };
   }, [menuOpen]);
 
-  // The header logo the band picked (admin → サイト設定). Remembered on this
-  // device so the next visit starts with it instead of flashing the default.
-  const [logoId, setLogoId] = useState<string | null>(() => { try { return localStorage.getItem('site-logo'); } catch { return null; } });
-  useEffect(() => {
-    getSiteSettings().then(st => {
-      const id = logoById(st.logo).id;
-      setLogoId(id);
-      try { localStorage.setItem('site-logo', id); } catch { /* private mode */ }
-    });
-  }, []);
-  const logo = logoById(logoId);
+  const logo = useSiteLogo();
 
   const randomHover = useCallback((e: React.MouseEvent<HTMLElement>) => {
     const current = getComputedStyle(document.documentElement).getPropertyValue('--pop').trim();

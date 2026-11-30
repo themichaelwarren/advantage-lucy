@@ -1331,7 +1331,21 @@ body:has(tr.is-dragging) { cursor: grabbing; user-select: none; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .lu-login-art { filter: invert(1) hue-rotate(180deg); mix-blend-mode: screen; }
 }
-.lu-login .lu-login-art { margin-bottom: 1.6rem; width: min(260px, 62vw); }
+.lu-login .lu-login-art { margin-bottom: 0.4rem; width: min(220px, 55vw); }
+/* Login: the site's logo in the accent colour, a little tilted, with the
+   same hairline outline as the site header (see redesign.css) */
+.lu-login-logo {
+  display: block;
+  width: min(280px, 66vw);
+  margin: 0 auto 1.6rem;
+  color: var(--pop);
+  transform: rotate(-3deg);
+  filter: drop-shadow(0.5px 0 0 currentColor) drop-shadow(-0.5px 0 0 currentColor) drop-shadow(0 0.5px 0 currentColor) drop-shadow(0 -0.5px 0 currentColor);
+}
+.lu-login-logo span {
+  display: block; width: 100%; background: currentColor;
+  -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat;
+}
 
 /* ---------- Reservations ---------- */
 .lu-reserve-settings { display: flex; flex-direction: column; gap: 1rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
