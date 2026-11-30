@@ -1336,12 +1336,13 @@ body:has(tr.is-dragging) { cursor: grabbing; user-select: none; }
    same hairline outline as the site header (see redesign.css) */
 .lu-login-logo {
   display: block;
-  width: min(280px, 66vw);
-  margin: 0 auto 1.6rem;
+  width: min(300px, 70vw);
+  margin: 0 auto;
   color: var(--pop);
   transform: rotate(-3deg);
   filter: drop-shadow(0.5px 0 0 currentColor) drop-shadow(-0.5px 0 0 currentColor) drop-shadow(0 0.5px 0 currentColor) drop-shadow(0 -0.5px 0 currentColor);
 }
+.lu-login .lu-login-title { margin: 0.3rem 0 1.4rem; font-size: 1.05rem; font-weight: 600; letter-spacing: 0.08em; color: var(--text-muted); }
 .lu-login-logo span {
   display: block; width: 100%; background: currentColor;
   -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat;
