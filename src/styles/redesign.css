@@ -582,8 +582,19 @@ main {
   }
   .about-layout .about-photo { margin-bottom: 0; }
   .about-layout .about-photo.is-sticky { position: sticky; }
-  .about-layout .about-photo img { max-height: calc(100vh - 8rem); }
+  .about-layout .about-photo img { max-height: calc(100vh - 12rem); }
 }
+.about-members {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.35rem 1.1rem;
+  margin: 1.1rem 0 0;
+  font-family: var(--font-display);
+}
+.about-members div { display: contents; }
+.about-members dt { font-weight: 600; }
+.about-members dd { margin: 0; color: var(--text-muted); }
+.about-layout:not(.has-photo) .about-members { margin: 0 0 2rem; }
 /* Just the photo, whole: no frame, no cropping */
 .about-photo img {
   display: block;

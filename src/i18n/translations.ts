@@ -201,6 +201,8 @@ export const translations = {
     },
     about: {
       title: 'About',
+      members: 'Members',
+      lineup: [['aiko', 'vocal'], ['Yoshiharu Ishizaka', 'guitar']] as [string, string][],
     },
     contact: {
       title: 'Contact',
@@ -454,6 +456,8 @@ export const translations = {
     },
     about: {
       title: 'プロフィール',
+      members: 'メンバー',
+      lineup: [['アイコ', 'ボーカル'], ['石坂義晴', 'ギター']] as [string, string][],
     },
     contact: {
       title: 'お問い合わせ',

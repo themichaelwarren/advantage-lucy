@@ -13,6 +13,14 @@ export default function About({ locale }: Props) {
   const { photos } = usePhotos();
   const profilePhoto = photos.find(p => p.profile_photo === 'yes');
   const panel = useFitsViewport<HTMLDivElement>();
+  // The band now, under the photo (with it, so it stays in view too)
+  const members = (
+    <dl className="about-members" aria-label={s.about.members}>
+      {s.about.lineup.map(([name, part]) => (
+        <div key={name}><dt>{name}</dt><dd>{part}</dd></div>
+      ))}
+    </dl>
+  );
 
   return (
     <>
@@ -27,8 +35,10 @@ export default function About({ locale }: Props) {
         {profilePhoto && (
           <div ref={panel.ref} className={`about-photo${panel.fits ? ' is-sticky' : ''}`} style={{ top: panel.top }}>
             <img src={profilePhoto.image_url} alt={locale === 'ja' ? profilePhoto.caption_ja || '' : profilePhoto.caption_en || ''} />
+            {members}
           </div>
         )}
+        {!profilePhoto && members}
         {locale === 'ja' ? <AboutJa /> : <AboutEn />}
       </div>
     </>
