@@ -43,9 +43,11 @@ function shortDate(iso: string, locale: Locale): string {
 }
 
 /**
- * Photos as home-page slides, in sheet order. A photo linked to a show
- * drops out once the show is over (or if the show is hidden or gone), so a
- * flyer never advertises a past date.
+ * Photos as home-page slides, in sheet order. Every published photo shows.
+ * One linked to an upcoming show gets its date and venue as the caption;
+ * once the show is over that caption goes (so it never reads as a show still
+ * to come) but the photo and its link to the show page stay. Taking an old
+ * flyer down is the band's call: hide it in the admin.
  */
 export function photoSlides(photos: SplashPhoto[], events: Event[], locale: Locale, today = todayInJapan()): Slide[] {
   const slides: Slide[] = [];
@@ -55,7 +57,14 @@ export function photoSlides(photos: SplashPhoto[], events: Event[], locale: Loca
     const showId = showLinkId(p.link);
     if (showId) {
       const show = events.find(e => e.id === showId);
-      if (!show || (show.end_date || show.date) < today) continue;
+      // Show hidden or gone: still a photo, just no link
+      if (!show) { slides.push({ id: p.id, image_url: p.image_url, label: caption, fit: true }); continue; }
+      // Show over: the photo stays and still opens the show's page (setlist,
+      // videos), but no date/venue caption that would read as an upcoming show
+      if ((show.end_date || show.date) < today) {
+        slides.push({ id: p.id, image_url: p.image_url, label: caption, href: `/${locale}/events/${show.id}`, fit: true });
+        continue;
+      }
       // Short by default: the date and venue (the flyer itself has the title)
       const venue = locale === 'ja' ? show.venue_ja || show.venue_en : show.venue_en || show.venue_ja;
       const title = locale === 'ja' ? show.title_ja || show.title_en : show.title_en || show.title_ja;

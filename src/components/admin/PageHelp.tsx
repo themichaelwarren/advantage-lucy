@@ -47,8 +47,8 @@ const TIPS: Record<string, Tips> = {
     ja: ['ブログはInstagramの投稿です。Instagramで ⋯ →「リンクをコピー」して貼り付けます。', 'ホームには最新の4件が自動で並びます。', '削除せずにサイトから外すときは「非公開」に。'],
   },
   photos: {
-    en: ['Photos rotate on the home page in this order. Drag to reorder (‹ › on a phone).', 'A photo can link to a show or any page. A show’s flyer leaves the home page once the show is over.', '“Link preview” picks the picture shown when someone shares the site.'],
-    ja: ['ホームの写真はこの順番で切り替わります。ドラッグで並べ替え（スマホは ‹ ›）。', '写真からライブや任意のページにリンクできます。ライブのフライヤーは終演後に自動でホームから外れます。', '「プレビュー画像」で、サイトがシェアされたときの画像を選べます。'],
+    en: ['Photos rotate on the home page in this order. Drag to reorder (‹ › on a phone).', 'A photo can link to a show or any page. After a show, its photos stay but lose the date; hide an old flyer yourself.', '“Link preview” picks the picture shown when someone shares the site.'],
+    ja: ['ホームの写真はこの順番で切り替わります。ドラッグで並べ替え（スマホは ‹ ›）。', '写真からライブや任意のページにリンクできます。終演後も写真は残り、日付の表示だけ外れます。古いフライヤーは非公開に。', '「プレビュー画像」で、サイトがシェアされたときの画像を選べます。'],
   },
   songs: {
     en: ['Click a heading to sort, and combine the filters (no lyrics, no key, never played…).', 'A song’s reading puts Japanese pages in 五十音 order; its English title is what fans abroad know it by.', 'Draft songs have no page on the site, but still show in setlists.'],
