@@ -23,6 +23,7 @@ import { handleLinkCheck } from '../functions/lib/linkCheck';
 import { safePlan, recordActivity, handleAdminActivity } from '../functions/lib/activity';
 import { handleAdminLinks, fetchLinks } from '../functions/lib/links';
 import { handleAdminNotes } from '../functions/lib/notes';
+import { handleAdminSite, fetchSite } from '../functions/lib/site';
 import { handleAdminRename } from '../functions/lib/rename';
 import { afterDelete } from '../functions/lib/cascade';
 
@@ -144,7 +145,8 @@ export default function sheetsPlugin(): Plugin {
         const isLinks = req.url?.startsWith('/api/admin/links');
         const isNotes = req.url?.startsWith('/api/admin/notes');
         const isRename = req.url?.startsWith('/api/admin/rename');
-        if (!isMedia && !isFilters && !isLinks && !isNotes && !isRename && !req.url?.startsWith('/api/admin/arrangements')) return next();
+        const isSite = req.url?.startsWith('/api/admin/site');
+        if (!isMedia && !isFilters && !isLinks && !isNotes && !isRename && !isSite && !req.url?.startsWith('/api/admin/arrangements')) return next();
         if (!(await requireAdmin(req, res))) return;
         const chunks: Buffer[] = [];
         for await (const chunk of req) chunks.push(chunk as Buffer);
@@ -160,7 +162,7 @@ export default function sheetsPlugin(): Plugin {
         };
         const out = isMedia ? await handleAdminMedia(request, ctx) : isFilters ? await handleAdminFilters(request, ctx)
           : isLinks ? await handleAdminLinks(request, ctx) : isNotes ? await handleAdminNotes(request, ctx)
-          : isRename ? await handleAdminRename(request, ctx) : await handleAdminArrangements(request, ctx);
+          : isRename ? await handleAdminRename(request, ctx) : isSite ? await handleAdminSite(request, ctx) : await handleAdminArrangements(request, ctx);
         res.statusCode = out.status;
         res.setHeader('Content-Type', 'application/json');
         res.end(await out.text());
@@ -336,6 +338,8 @@ export default function sheetsPlugin(): Plugin {
             data = await fetchCountries(sheetId, email, privateKey);
           } else if (req.url.startsWith('/api/sheets/links')) {
             data = await fetchLinks(sheetId, email, privateKey);
+          } else if (req.url.startsWith('/api/sheets/site')) {
+            data = await fetchSite(sheetId, email, privateKey);
           } else {
             res.statusCode = 404;
             res.end(JSON.stringify({ error: 'Not found' }));

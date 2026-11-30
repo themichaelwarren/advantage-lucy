@@ -4,6 +4,8 @@ import type { Locale } from '../i18n/translations';
 import { t } from '../i18n/translations';
 
 import { pickAccent } from '../utils/palette';
+import { getSiteSettings } from '../services/sheetsService';
+import { logoById } from '../utils/logos';
 import ThemeToggle from './ThemeToggle';
 import AdminShortcut from './AdminShortcut';
 
@@ -68,6 +70,18 @@ export default function Layout({ locale }: Props) {
     return () => { document.removeEventListener('keydown', onKey); document.documentElement.classList.remove('menu-open'); };
   }, [menuOpen]);
 
+  // The header logo the band picked (admin → サイト設定). Remembered on this
+  // device so the next visit starts with it instead of flashing the default.
+  const [logoId, setLogoId] = useState<string | null>(() => { try { return localStorage.getItem('site-logo'); } catch { return null; } });
+  useEffect(() => {
+    getSiteSettings().then(st => {
+      const id = logoById(st.logo).id;
+      setLogoId(id);
+      try { localStorage.setItem('site-logo', id); } catch { /* private mode */ }
+    });
+  }, []);
+  const logo = logoById(logoId);
+
   const randomHover = useCallback((e: React.MouseEvent<HTMLElement>) => {
     const current = getComputedStyle(document.documentElement).getPropertyValue('--pop').trim();
     e.currentTarget.style.setProperty('--hover-bg', pickAccent(current));
@@ -83,8 +97,8 @@ export default function Layout({ locale }: Props) {
 
       <header className={`site-header${menuOpen ? ' is-menu-open' : ''}`}>
         <Link to={prefix} className="site-logo band-name" onMouseEnter={randomHover} onMouseLeave={clearHover}>
-          {/* The Citrus-era lettering, painted in this page view's accent (--pop) */}
-          <span className="site-logo-mark" aria-hidden="true" />
+          {/* The chosen logo (src/utils/logos.ts), painted in this page view's accent (--pop) */}
+          <span className="site-logo-mark" aria-hidden="true" style={{ ['--logo' as string]: `url(${logo.file})`, aspectRatio: String(logo.ratio) }} />
           <span className="visually-hidden">advantage Lucy</span>
         </Link>
 

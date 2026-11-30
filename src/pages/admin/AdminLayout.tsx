@@ -172,6 +172,7 @@ export default function AdminLayout() {
     { title: s.groupRecords, links: [
       { to: `${prefix}/data`, label: s.dataTitle, icon: 'data' },
       { to: `${prefix}/activity`, label: s.actTitle, icon: 'history' },
+      { to: `${prefix}/site`, label: s.siteTitle, icon: 'settings' },
     ] },
   ];
 

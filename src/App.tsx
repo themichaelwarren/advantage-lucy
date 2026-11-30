@@ -27,6 +27,7 @@ import AdminAreaForm from './pages/admin/AdminAreaForm';
 import { AdminPrefectures, AdminPrefectureForm, AdminCountries, AdminCountryForm } from './pages/admin/AdminPlaces';
 import AdminMusic from './pages/admin/AdminMusic';
 import AdminAlbumForm from './pages/admin/AdminAlbumForm';
+import AdminSite from './pages/admin/AdminSite';
 import AdminSongs from './pages/admin/AdminSongs';
 import AdminVideos from './pages/admin/AdminVideos';
 import AdminSongForm from './pages/admin/AdminSongForm';
@@ -202,6 +203,7 @@ export default function App() {
           <Route path="reservations/:id/:resv" element={<Fresh><AdminShowReservations /></Fresh>} />
           <Route path="activity" element={<AdminActivity />} />
           <Route path="data" element={<AdminData />} />
+          <Route path="site" element={<AdminSite />} />
           <Route path="help" element={<AdminHelp />} />
           <Route path="help/:topic" element={<AdminHelp />} />
         </Route>

@@ -385,3 +385,12 @@ export async function renameItem(kind: 'event' | 'venue' | 'song' | 'album', fro
   for (const tab of ['Events', 'Venues', 'Songs', 'Albums', 'Setlists']) invalidateCache(tab);
   return out.id;
 }
+
+/** Site-wide settings (functions/lib/site.ts). */
+export type SiteSettings = { logo?: string };
+export async function getAdminSiteSettings(): Promise<SiteSettings> {
+  return ((await adminFetch('/api/admin/site')) as { settings: SiteSettings }).settings;
+}
+export async function saveSiteSetting(key: keyof SiteSettings, value: string): Promise<SiteSettings> {
+  return ((await adminFetch('/api/admin/site', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key, value }) })) as { settings: SiteSettings }).settings;
+}

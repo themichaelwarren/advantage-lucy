@@ -71,7 +71,7 @@ main {
   color: var(--text);
   transform: rotate(-5deg) scale(1.04);
 }
-/* Logo: the Citrus lettering (an SVG used as a mask) in the page's accent,
+/* Logo: the chosen lettering (an SVG used as a mask, see src/utils/logos.ts) in the page's accent,
    no card; on hover it tilts and takes another accent. */
 .site-logo:has(.site-logo-mark),
 .site-logo:has(.site-logo-mark):hover {
@@ -87,9 +87,14 @@ main {
   height: 1.5em;
   aspect-ratio: 1928 / 316;
   background: currentColor;
-  -webkit-mask: url(/img/logo-citrus.svg) center / contain no-repeat;
-  mask: url(/img/logo-citrus.svg) center / contain no-repeat;
+  -webkit-mask: var(--logo, url(/img/logo-citrus.svg)) center / contain no-repeat;
+  mask: var(--logo, url(/img/logo-citrus.svg)) center / contain no-repeat;
   transition: background-color 120ms ease;
+}
+/* A pinch bolder: a half-pixel outline in the same colour all round (a mask can't
+   take a stroke, so four 0.5px shadows; drop-shadow follows the mask’s shape) */
+.site-logo:has(.site-logo-mark) {
+  filter: drop-shadow(0.5px 0 0 currentColor) drop-shadow(-0.5px 0 0 currentColor) drop-shadow(0 0.5px 0 currentColor) drop-shadow(0 -0.5px 0 currentColor);
 }
 
 .nav-main,

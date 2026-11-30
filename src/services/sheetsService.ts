@@ -148,6 +148,18 @@ export async function getSetlists(): Promise<SetlistEntry[]> {
   }
 }
 
+/** Site-wide settings the band picks in the admin (functions/lib/site.ts). {} if unreadable. */
+export interface SiteSettings { logo?: string }
+export async function getSiteSettings(): Promise<SiteSettings> {
+  try {
+    return await fetchWithCache('site', () => fetchJson<SiteSettings>('/api/sheets/site'));
+  } catch {
+    return {};
+  }
+}
+/** After the admin changes a setting: the next read goes back to the server. */
+export function forgetSiteSettings() { delete cache.site; }
+
 /** Links about shows, songs and releases (public ones only; functions/lib/links.ts). */
 export interface PublicLink { owner: string; url: string; title: string; note: string; added: string }
 export async function getPublicLinks(): Promise<PublicLink[]> {
