@@ -71,6 +71,26 @@ main {
   color: var(--text);
   transform: rotate(-5deg) scale(1.04);
 }
+/* Logo: the Citrus lettering (an SVG used as a mask) in the page's accent,
+   no card; on hover it tilts and takes another accent. */
+.site-logo:has(.site-logo-mark),
+.site-logo:has(.site-logo-mark):hover {
+  display: inline-flex;
+  align-items: center;
+  background: none;
+  color: var(--pop);
+  padding: 0.2em 0;
+}
+.site-logo:has(.site-logo-mark):hover { color: var(--hover-bg, var(--pop)); }
+.site-logo-mark {
+  display: block;
+  height: 1.5em;
+  aspect-ratio: 1928 / 316;
+  background: currentColor;
+  -webkit-mask: url(/img/logo-citrus.svg) center / contain no-repeat;
+  mask: url(/img/logo-citrus.svg) center / contain no-repeat;
+  transition: background-color 120ms ease;
+}
 
 .nav-main,
 .nav-main:is(*) {

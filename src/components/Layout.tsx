@@ -83,7 +83,9 @@ export default function Layout({ locale }: Props) {
 
       <header className={`site-header${menuOpen ? ' is-menu-open' : ''}`}>
         <Link to={prefix} className="site-logo band-name" onMouseEnter={randomHover} onMouseLeave={clearHover}>
-          advantage Lucy
+          {/* The Citrus-era lettering, painted in this page view's accent (--pop) */}
+          <span className="site-logo-mark" aria-hidden="true" />
+          <span className="visually-hidden">advantage Lucy</span>
         </Link>
 
         <button
