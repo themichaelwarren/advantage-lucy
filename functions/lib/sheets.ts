@@ -30,18 +30,67 @@ async function getToken(email: string, privateKey: string) {
   return getAccessToken(email, privateKey, SCOPE);
 }
 
-export async function fetchSheet(
+/**
+ * Read one range. Reads asked for in the same moment are sent to Google as
+ * one batch (values:batchGet), which counts as a single request against the
+ * Sheets quota (60 reads a minute for the whole site): a show list needs five
+ * tabs, and a busy moment can ask for the same tab many times over. The same
+ * range asked for twice while a read is on its way shares that read.
+ */
+export function fetchSheet(
   sheetId: string, range: string, email: string, privateKey: string
 ): Promise<string[][]> {
+  let batch = pending.get(sheetId);
+  if (!batch) {
+    batch = { email, privateKey, ranges: new Map() };
+    pending.set(sheetId, batch);
+    // Let the rest of this moment's reads join, then send them together
+    setTimeout(() => { pending.delete(sheetId); sendBatch(sheetId, batch!); }, 0);
+  }
+  let waiting = batch.ranges.get(range);
+  if (!waiting) {
+    let resolve!: (v: string[][]) => void, reject!: (e: unknown) => void;
+    const promise = new Promise<string[][]>((res, rej) => { resolve = res; reject = rej; });
+    waiting = { promise, resolve, reject };
+    batch.ranges.set(range, waiting);
+  }
+  return waiting.promise;
+}
+
+interface Waiting { promise: Promise<string[][]>; resolve: (v: string[][]) => void; reject: (e: unknown) => void }
+interface Batch { email: string; privateKey: string; ranges: Map<string, Waiting> }
+const pending = new Map<string, Batch>();
+
+async function readRanges(sheetId: string, ranges: string[], email: string, privateKey: string): Promise<string[][][]> {
   const token = await getToken(email, privateKey);
-  const url = `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values/${encodeURIComponent(range)}?majorDimension=ROWS`;
+  const qs = ranges.map(r => `ranges=${encodeURIComponent(r)}`).join('&');
+  const url = `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values:batchGet?majorDimension=ROWS&${qs}`;
   const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
   if (!res.ok) {
     const err = await res.text();
     throw new Error(`Sheets API error: ${res.status} ${err}`);
   }
   const data: any = await res.json();
-  return data.values || [];
+  return ranges.map((_, i) => data.valueRanges?.[i]?.values || []);
+}
+
+async function sendBatch(sheetId: string, batch: Batch) {
+  const ranges = [...batch.ranges.keys()];
+  try {
+    const values = await readRanges(sheetId, ranges, batch.email, batch.privateKey);
+    ranges.forEach((r, i) => batch.ranges.get(r)!.resolve(values[i]));
+  } catch (err) {
+    // One missing tab (not made yet) fails the whole batch: read each on its
+    // own then, so only that one fails ("Unable to parse range")
+    if (ranges.length > 1 && String(err).includes('Unable to parse range')) {
+      await Promise.all(ranges.map(async r => {
+        try { batch.ranges.get(r)!.resolve((await readRanges(sheetId, [r], batch.email, batch.privateKey))[0]); }
+        catch (e) { batch.ranges.get(r)!.reject(e); }
+      }));
+    } else {
+      ranges.forEach(r => batch.ranges.get(r)!.reject(err));
+    }
+  }
 }
 
 export function rowsToObjects(rows: string[][]): Record<string, string>[] {

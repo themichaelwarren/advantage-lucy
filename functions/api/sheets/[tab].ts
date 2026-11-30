@@ -6,7 +6,7 @@ import {
   fetchEvents, fetchAlbums, fetchTracklists, fetchSongs, fetchPeople, fetchSetlists, fetchNews, fetchBlog, fetchPhotos,
   fetchVenues, fetchAreas, fetchPrefectures, fetchCountries,
 } from '../../lib/sheets';
-import { EDGE_TTL_SECONDS, sheetCacheKey } from '../../lib/edgeCache';
+import { EDGE_TTL_SECONDS, sheetCacheKey, staleCacheKey, cacheBoth } from '../../lib/edgeCache';
 import { publicView } from '../../lib/visibility';
 import { fetchLinks } from '../../lib/links';
 import { fetchSite } from '../../lib/site';
@@ -49,13 +49,18 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, params, env, w
     // (and draft releases' tracklists)
     const related = tab === 'setlists' ? await fetchEvents(sheetId, email, privateKey)
       : tab === 'tracklists' ? await fetchAlbums(sheetId, email, privateKey) : undefined;
-    const res = Response.json(publicView(tab, data, related as never), {
-      headers: { 'Cache-Control': `public, max-age=0, s-maxage=${EDGE_TTL_SECONDS}` },
+    const body = JSON.stringify(publicView(tab, data, related as never));
+    cacheBoth(cache, new URL(request.url).origin, tab, body, waitUntil);
+    return new Response(body, {
+      headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=0, s-maxage=${EDGE_TTL_SECONDS}` },
     });
-    waitUntil(cache.put(key, res.clone()));
-    return res;
   } catch (err) {
     console.error('[sheets-api]', err);
+    // Google said no (too many reads, or down): the last good copy beats an error
+    const last = await cache.match(staleCacheKey(new URL(request.url).origin, tab));
+    if (last) {
+      return new Response(last.body, { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Lu-Stale': '1' } });
+    }
     return Response.json({ error: String(err) }, { status: 500 });
   }
 };
