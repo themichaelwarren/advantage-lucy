@@ -387,6 +387,8 @@ const en = {
   linkHint: 'Select words first. Pasting a web address over selected words also makes a link.',
   boldAdd: 'Bold',
   boldPlaceholder: 'bold text',
+  italicAdd: 'Italic',
+  italicPlaceholder: 'italic text',
   releaseTitleMissing: 'Add the release title.',
 
   // Songs
@@ -1361,6 +1363,8 @@ const ja: AdminStrings = {
   linkHint: '先に文字を選んでください。選んだ文字にURLを貼り付けてもリンクになります。',
   boldAdd: '太字',
   boldPlaceholder: '太字',
+  italicAdd: '斜体',
+  italicPlaceholder: '斜体',
   releaseTitleMissing: 'タイトルを入力してください。',
 
   songsTitle: '楽曲',

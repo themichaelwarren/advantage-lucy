@@ -3,6 +3,7 @@
  * Keeps the service account key server-side.
  */
 import type { Plugin } from 'vite';
+import fs from 'fs';
 import { fetchEvents, fetchAlbums, fetchTracklists, fetchSongs, fetchPeople, fetchSetlists, fetchNews, fetchBlog, fetchPhotos, fetchVenues, fetchAreas, fetchPrefectures, fetchCountries, appendRow, updateRow, deleteRow, replaceRows, reorderRows, fetchHeaders, clearSheetCache } from './sheets';
 import { fetchDocText, createDoc } from './docs';
 import { checkAdmin } from '../functions/lib/adminAuth';
@@ -344,6 +345,16 @@ export default function sheetsPlugin(): Plugin {
             res.statusCode = 404;
             res.end(JSON.stringify({ error: 'Not found' }));
             return;
+          }
+
+          // Dev only: .dev-overlay.json adds rows / patches rows on top of the real sheet,
+          // so a page can be drafted on localhost without writing to (or publishing from) the sheet.
+          // { "news": [row, ...], "albums": { "<id>": { field: value } } }
+          if (!isAdminRead && fs.existsSync('.dev-overlay.json')) {
+            const ov = JSON.parse(fs.readFileSync('.dev-overlay.json', 'utf8'));
+            const t = req.url.replace('/api/sheets/', '').split(/[/?]/)[0].toLowerCase();
+            if (Array.isArray(ov[t]) && Array.isArray(data)) data = [...ov[t], ...data];
+            else if (ov[t] && Array.isArray(data)) data = data.map((r: any) => (ov[t][r.id] ? { ...r, ...ov[t][r.id] } : r));
           }
 
           if (!isAdminRead) {

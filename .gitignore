@@ -8,3 +8,4 @@ tsconfig.tsbuildinfo
 .vscode/
 .claude/settings.local.json
 .dev-submissions/
+.dev-overlay.json

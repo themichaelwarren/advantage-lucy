@@ -38,13 +38,15 @@ export default function LinkTextarea({ s, value, onChange, ...rest }: {
     setForm(isUrl(selected) ? { text: '', url: selected.trim(), start, end } : { text: selected, url: '', start, end });
   }
 
-  /** Wrap the selection in **…**, or unwrap the bold part the cursor is in. */
-  function toggleBold() {
+  /** Wrap the selection in the mark (** for bold, _ for italic), or unwrap the part the cursor is in. */
+  function toggleMark(mark: '**' | '_', placeholder: string) {
     const el = ref.current;
     if (!el) return;
     let start = el.selectionStart, end = el.selectionEnd;
-    // Already bold? (cursor or selection inside, or on, a **…** on this line)
-    for (const m of value.matchAll(/\*\*([^*\n]+?)\*\*/g)) {
+    const re = mark === '**' ? /\*\*([^*\n]+?)\*\*/g : /(?<![\w])_([^_\n]+?)_(?![\w])/g;
+    const n = mark.length;
+    // Already marked? (cursor or selection inside, or on, one on this line)
+    for (const m of value.matchAll(re)) {
       const mStart = m.index ?? 0, mEnd = mStart + m[0].length;
       if (start >= mStart && end <= mEnd && !(start === mEnd && end === mEnd)) {
         onChange(value.slice(0, mStart) + m[1] + value.slice(mEnd));
@@ -52,13 +54,15 @@ export default function LinkTextarea({ s, value, onChange, ...rest }: {
         return;
       }
     }
-    // Leave spaces outside the stars (double-click often selects one)
+    // Leave spaces outside the marks (double-click often selects one)
     while (start < end && /\s/.test(value[start])) start++;
     while (end > start && /\s/.test(value[end - 1])) end--;
-    const word = value.slice(start, end).replace(/\*\*/g, '') || s.boldPlaceholder;
-    onChange(value.slice(0, start) + `**${word}**` + value.slice(end));
-    requestAnimationFrame(() => { el.focus(); el.setSelectionRange(start + 2, start + 2 + word.length); });
+    const word = (mark === '**' ? value.slice(start, end).replace(/\*\*/g, '') : value.slice(start, end)) || placeholder;
+    onChange(value.slice(0, start) + `${mark}${word}${mark}` + value.slice(end));
+    requestAnimationFrame(() => { el.focus(); el.setSelectionRange(start + n, start + n + word.length); });
   }
+  const toggleBold = () => toggleMark('**', s.boldPlaceholder);
+  const toggleItalic = () => toggleMark('_', s.italicPlaceholder);
 
   function insertLink() {
     if (!form || !isUrl(form.url)) return;
@@ -76,6 +80,7 @@ export default function LinkTextarea({ s, value, onChange, ...rest }: {
         onChange={e => onChange(e.target.value)}
         onKeyDown={e => {
           if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'b') { e.preventDefault(); toggleBold(); }
+          if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'i') { e.preventDefault(); toggleItalic(); }
           if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'k') { e.preventDefault(); openForm(); }
           rest.onKeyDown?.(e);
         }}
@@ -113,6 +118,7 @@ export default function LinkTextarea({ s, value, onChange, ...rest }: {
       ) : (
         <div className="lu-linkbar">
           <button type="button" className="lu-btn lu-btn-quiet lu-btn-bold" onMouseDown={e => e.preventDefault()} onClick={toggleBold} title={`${s.boldAdd} (⌘B)`} aria-label={s.boldAdd}>B</button>
+          <button type="button" className="lu-btn lu-btn-quiet lu-btn-italic" onMouseDown={e => e.preventDefault()} onClick={toggleItalic} title={`${s.italicAdd} (⌘I)`} aria-label={s.italicAdd}>I</button>
           <button type="button" className="lu-btn lu-btn-quiet" onMouseDown={e => e.preventDefault()} onClick={openForm} title={`${s.linkAdd} (⌘K)`}><Icon name="link" /> {s.linkAdd}</button>
           <span className="lu-hint">{s.linkHint}</span>
         </div>
