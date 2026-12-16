@@ -9,12 +9,15 @@ export interface Logo {
   file: string;
   /** viewBox width / height */
   ratio: number;
+  /** Header height relative to the others (1 = same); a very wide logo goes below 1 so it doesn't crowd the menu */
+  height?: number;
   name: { en: string; ja: string };
 }
 
 export const LOGOS: Logo[] = [
   { id: 'citrus', file: '/img/logo-citrus.svg', ratio: 1928 / 316, name: { en: 'Citrus', ja: 'シトラス' } },
   { id: 'hello-mate', file: '/img/logo-hello-mate.svg', ratio: 1109 / 180, name: { en: 'Hello mate!', ja: 'Hello mate!' } },
+  { id: 'fanfare', file: '/img/logo-fanfare.svg', ratio: 3653 / 393, height: 0.72, name: { en: 'Fanfare', ja: 'ファンファーレ' } },
 ];
 
 export const logoById = (id?: string | null) => LOGOS.find(l => l.id === id) || LOGOS[0];

@@ -84,7 +84,7 @@ main {
 .site-logo:has(.site-logo-mark):hover { color: var(--hover-bg, var(--pop)); }
 .site-logo-mark {
   display: block;
-  height: 1.5em;
+  height: calc(1.5em * var(--logo-h, 1));
   aspect-ratio: 1928 / 316;
   background: currentColor;
   -webkit-mask: var(--logo, url(/img/logo-citrus.svg)) center / contain no-repeat;
@@ -99,7 +99,7 @@ main {
 /* Phones: the logo a little bigger, its outline finer (the letters are
    drawn with fewer pixels, so half a pixel reads heavier there) */
 @media (max-width: 600px) {
-  .site-logo-mark { height: 1.8em; }
+  .site-logo-mark { height: calc(1.8em * var(--logo-h, 1)); }
   .site-logo:has(.site-logo-mark) {
     filter: drop-shadow(0.25px 0 0 currentColor) drop-shadow(-0.25px 0 0 currentColor) drop-shadow(0 0.25px 0 currentColor) drop-shadow(0 -0.25px 0 currentColor);
   }
