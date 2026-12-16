@@ -1,9 +1,11 @@
 import { linkify } from '../utils/linkify';
 import type { ReactNode } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useLocation } from 'react-router-dom';
 import type { Locale } from '../i18n/translations';
 import { t } from '../i18n/translations';
-import { useNews } from '../hooks/useSheetData';
+import { useNews, useAllNews } from '../hooks/useSheetData';
+import { useAuth } from '../contexts/AuthContext';
+import { isLive, liveState } from '../utils/showDates';
 import { useFitsViewport } from '../hooks/useFitsViewport';
 import PageLoader from '../components/PageLoader';
 import NotFound from '../components/NotFound';
@@ -67,11 +69,55 @@ interface Props {
   locale: Locale;
 }
 
+/**
+ * A news page. `?preview` (from the admin's Preview button) shows a draft or
+ * scheduled post to a signed-in admin, read through the admin's own access;
+ * everyone else only ever gets the public posts.
+ */
 export default function NewsDetail({ locale }: Props) {
+  const preview = new URLSearchParams(useLocation().search).has('preview');
+  return preview ? <PreviewNews locale={locale} /> : <PublicNews locale={locale} />;
+}
+
+function PublicNews({ locale }: Props) {
+  const { news, loading } = useNews();
+  return <NewsView locale={locale} news={news} loading={loading} />;
+}
+
+function PreviewNews({ locale }: Props) {
+  const { accessToken, user } = useAuth();
+  const { news, loading } = useAllNews();
+  const { id } = useParams<{ id: string }>();
+  const post = news.find(n => n.id === id);
+  if (!loading && !post) {
+    const ja = locale === 'ja';
+    return (
+      <p className="news-preview-bar" role="status">
+        {ja ? 'プレビューするには、管理画面にログインしてください。' : 'Sign in to the admin to preview this post.'}{' '}
+        <Link to={`/${locale}/admin/news/${id}`}>{ja ? '管理画面へ' : 'Open the admin'}</Link>
+        {user && !accessToken ? (ja ? '（ログインの有効期限が切れています）' : ' (your sign-in has expired)') : ''}
+      </p>
+    );
+  }
+  const state = post ? liveState(post) : 'live';
+  // Neighbours and "more news" are the live posts only, as visitors will see them
+  const visible = news.filter(n => n.id === id || isLive(n));
+  const banner = state === 'live' ? null : (
+    <p className="news-preview-bar" role="status">
+      <strong>{locale === 'ja' ? 'プレビュー' : 'Preview'}</strong>{' · '}
+      {state === 'scheduled' && post?.publish_at
+        ? (locale === 'ja' ? `${post.publish_at.replace('T', ' ')} に公開予定` : `Goes live ${post.publish_at.replace('T', ' ')} (Japan time)`)
+        : (locale === 'ja' ? '下書き（非公開）' : 'Draft (hidden)')}
+      {' · '}{locale === 'ja' ? 'ログイン中の管理者にだけ表示されています' : 'only signed-in admins can see this'}
+    </p>
+  );
+  return <NewsView locale={locale} news={visible} loading={loading} banner={banner} />;
+}
+
+function NewsView({ locale, news, loading, banner }: Props & { news: NewsPost[]; loading: boolean; banner?: ReactNode }) {
   const s = t(locale);
   const prefix = `/${locale}`;
   const { id } = useParams<{ id: string }>();
-  const { news, loading } = useNews();
   // The left panel only sticks when it fits on screen, as on show pages
   const panel = useFitsViewport<HTMLElement>();
 
@@ -100,6 +146,7 @@ export default function NewsDetail({ locale }: Props) {
 
   return (
     <article className="event-detail news-page">
+      {banner}
       <BackLink to={`${prefix}/news`} label={s.news.title} />
       <PageTitle title={title} />
       {/* Like a show page: date, title and image on the left (sticky when it

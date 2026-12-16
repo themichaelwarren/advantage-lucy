@@ -185,6 +185,9 @@ export default function AdminNewsForm() {
             {saved.status !== 'private' && !scheduled && (
               <a href={`/${locale}/news/${saved.id}`} target="_blank" rel="noopener" className="lu-btn lu-site-link"><Icon name="external" /> {s.viewOnSite}</a>
             )}
+            {(saved.status === 'private' || scheduled) && (
+              <a href={`/${locale}/news/${saved.id}?preview`} target="_blank" rel="noopener" className="lu-btn lu-site-link" title={s.previewOnSiteHint}><Icon name="external" /> {s.previewOnSite}</a>
+            )}
           </div>
         </aside>
 

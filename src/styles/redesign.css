@@ -2401,3 +2401,15 @@ button.evd-reserve-btn { border: 0; font: inherit; font-weight: 600; cursor: poi
 .contact-thanks h2, .contact-thanks p { word-break: auto-phrase; line-break: strict; text-wrap: balance; }
 /* Booking again with the same email: said before they confirm */
 .reserve-same-email { font-size: 0.85rem; line-height: 1.6; color: var(--text-muted); padding: 0.6rem 0.9rem; border: 1px dashed var(--rule, #d8d4c8); border-radius: var(--radius-sm); margin: 0; word-break: auto-phrase; line-break: strict; }
+
+/* Admin-only preview of a draft or scheduled news post */
+.news-preview-bar {
+  margin: 0 0 1.25rem;
+  padding: 0.6rem 0.9rem;
+  border: 1.5px dashed var(--text);
+  border-radius: var(--radius-md, 12px);
+  background: var(--pop);
+  color: var(--on-pop, #1a1a1a);
+  font-size: 0.9rem;
+}
+.news-preview-bar a { color: inherit; text-decoration: underline; }
