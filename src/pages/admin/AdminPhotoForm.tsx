@@ -1,7 +1,7 @@
 import Icon from '../../components/admin/Icon';
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { useAllPhotos, useAllEvents } from '../../hooks/useSheetData';
+import { useAllPhotos, useAllEvents, useAllNews, useAllBlog, useAllAlbums, useAllSongs } from '../../hooks/useSheetData';
 import { createRow, updateRow, deleteRow } from '../../services/adminService';
 import { useAdminT } from '../../i18n/admin';
 import {
@@ -10,7 +10,9 @@ import {
 } from '../../components/admin/ui';
 import { PHOTO_COLUMNS, photoToRow } from '../../utils/adminRows';
 import { showLinkId } from '../../utils/photoLinks';
-import { todayInJapan } from '../../utils/showDates';
+import { todayInJapan, liveState } from '../../utils/showDates';
+import { showDateTime } from '../../components/admin/PublishControl';
+import { t as publicT } from '../../i18n/translations';
 import { ActivityHistory } from '../../components/admin/Activity';
 import PageHelp from '../../components/admin/PageHelp';
 
@@ -32,6 +34,11 @@ export default function AdminPhotoForm() {
   const navigate = useNavigate();
   const { photos, loading } = useAllPhotos();
   const { events } = useAllEvents();
+  const { news } = useAllNews();
+  const { blog } = useAllBlog();
+  const { albums } = useAllAlbums();
+  const { songs } = useAllSongs();
+  const [customLink, setCustomLink] = useState(false);
 
   const [form, setForm] = useState<Form>(emptyForm);
   const [baseline, setBaseline] = useState('');
@@ -112,11 +119,33 @@ export default function AdminPhotoForm() {
   };
   const linkedShowId = showLinkId(form.link);
   const linkedShow = linkedShowId ? events.find(e => e.id === linkedShowId) : undefined;
+  // Other pages of the site for the dropdown (drafts and scheduled posts included, tagged)
+  const nav = publicT(locale).nav;
+  const tag = (x: { status?: string; publish_at?: string }) => {
+    const st = liveState(x);
+    return st === 'hidden' ? ` · ${s.hidden}` : st === 'scheduled' ? ` · ${s.scheduledTag.replace('{at}', showDateTime(x.publish_at || ''))}` : '';
+  };
+  const pick = (ja?: string, en?: string) => (locale === 'ja' ? ja || en : en || ja) || '';
+  const byDate = <T extends { date?: string }>(a: T, b: T) => (b.date || '').localeCompare(a.date || '');
+  const pageGroups: { label: string; items: { path: string; label: string }[] }[] = [
+    { label: s.photoLinkGroupPages, items: [
+      { path: '/events', label: nav.events }, { path: '/news', label: nav.news }, { path: '/releases', label: nav.music },
+      { path: '/blog', label: nav.blog }, { path: '/about', label: nav.about }, { path: '/contact', label: nav.contact },
+    ] },
+    { label: nav.news, items: [...news].sort(byDate).map(n => ({ path: `/news/${n.id}`, label: `${n.date} · ${pick(n.title_ja, n.title_en)}${tag(n)}` })) },
+    { label: nav.music, items: [...albums].sort(byDate).map(a => ({ path: `/releases/${a.id}`, label: `${a.year} · ${pick(a.title, a.title_en)}${tag(a)}` })) },
+    { label: nav.blog, items: [...blog].sort(byDate).map(b => ({ path: `/blog/${b.id}`, label: `${b.date} · ${pick(b.title_ja, b.title_en)}${tag(b)}` })) },
+    { label: s.photoLinkGroupSongs, items: [...songs].sort((a, b) => a.title.localeCompare(b.title, 'ja')).map(x => ({ path: `/songs/${x.id}`, label: `${locale === 'ja' ? x.title : x.title_en || x.title}${tag(x)}` })) },
+  ].filter(g => g.items.length);
+  const knownPaths = new Set(pageGroups.flatMap(g => g.items.map(i => i.path)));
+  const currentPath = form.link.trim().replace(/^\/(en|ja)(?=\/|$)/, '');
+  const isCustom = customLink || (!!form.link && !knownPaths.has(currentPath));
   const pickKind = (k: LinkKind) => {
     setLinkKind(k);
     if (k === 'none') set('link', '');
     if (k === 'show' && !linkedShowId) set('link', '');
     if (k === 'other' && linkedShowId) set('link', '');
+    setCustomLink(false);
   };
 
   return (
@@ -172,6 +201,28 @@ export default function AdminPhotoForm() {
           </button>
         )}
         {linkKind === 'other' && (
+          <Field label={s.photoLinkOther} s={s} hint={s.photoLinkPageHint}>
+            {fid => (
+              <select
+                id={fid}
+                value={isCustom ? '__custom' : currentPath}
+                onChange={e => {
+                  if (e.target.value === '__custom') { setCustomLink(true); set('link', ''); }
+                  else { setCustomLink(false); set('link', e.target.value); }
+                }}
+              >
+                <option value="">{s.photoLinkPickPage}</option>
+                {pageGroups.map(g => (
+                  <optgroup key={g.label} label={g.label}>
+                    {g.items.map(i => <option key={i.path} value={i.path}>{i.label}</option>)}
+                  </optgroup>
+                ))}
+                <option value="__custom">{s.photoLinkAddress}</option>
+              </select>
+            )}
+          </Field>
+        )}
+        {linkKind === 'other' && isCustom && (
           <Field label={s.photoLinkUrl} s={s} hint={s.photoLinkUrlHint}>
             {fid => <input id={fid} type="text" inputMode="url" placeholder="https://…" value={form.link} onChange={e => set('link', e.target.value.trim())} />}
           </Field>
