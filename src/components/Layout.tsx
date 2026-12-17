@@ -85,9 +85,11 @@ export default function Layout({ locale }: Props) {
       <a href="#main" className="skip-link">Skip to content</a>
 
       <header className={`site-header${menuOpen ? ' is-menu-open' : ''}`}>
-        <Link to={prefix} className="site-logo band-name" onMouseEnter={randomHover} onMouseLeave={clearHover}>
+        <Link to={prefix} className={`site-logo band-name${logo.outline ? ' is-duo' : ''}`} onMouseEnter={randomHover} onMouseLeave={clearHover}>
           {/* The chosen logo (src/utils/logos.ts), painted in this page view's accent (--pop) */}
-          <span className="site-logo-mark" aria-hidden="true" style={{ ['--logo' as string]: `url(${logo.file})`, ['--logo-h' as string]: logo.height ?? 1, aspectRatio: String(logo.ratio) }} />
+          <span className="site-logo-mark" aria-hidden="true" style={{ ['--logo' as string]: `url(${logo.file})`, ['--logo-h' as string]: logo.height ?? 1, aspectRatio: String(logo.ratio) }}>
+            {logo.outline && <span className="site-logo-outline" style={{ ['--logo-o' as string]: `url(${logo.outline})` }} />}
+          </span>
           <span className="visually-hidden">advantage Lucy</span>
         </Link>
 

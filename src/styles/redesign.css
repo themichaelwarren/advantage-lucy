@@ -83,6 +83,7 @@ main {
 }
 .site-logo:has(.site-logo-mark):hover { color: var(--hover-bg, var(--pop)); }
 .site-logo-mark {
+  position: relative;
   display: block;
   height: calc(1.5em * var(--logo-h, 1));
   aspect-ratio: 1928 / 316;
@@ -91,6 +92,15 @@ main {
   mask: var(--logo, url(/img/logo-citrus.svg)) center / contain no-repeat;
   transition: background-color 120ms ease;
 }
+/* A two-layer logo (outline over fill): the outline in ink on top of the accent silhouette */
+.site-logo-outline {
+  position: absolute;
+  inset: 0;
+  background: var(--text);
+  -webkit-mask: var(--logo-o) center / contain no-repeat;
+  mask: var(--logo-o) center / contain no-repeat;
+}
+.site-logo.is-duo:has(.site-logo-mark) { filter: none; }
 /* A pinch bolder: a half-pixel outline in the same colour all round (a mask can't
    take a stroke, so four 0.5px shadows; drop-shadow follows the mask’s shape) */
 .site-logo:has(.site-logo-mark) {
@@ -100,7 +110,7 @@ main {
    drawn with fewer pixels, so half a pixel reads heavier there) */
 @media (max-width: 600px) {
   .site-logo-mark { height: calc(1.8em * var(--logo-h, 1)); }
-  .site-logo:has(.site-logo-mark) {
+  .site-logo:has(.site-logo-mark):not(.is-duo) {
     filter: drop-shadow(0.25px 0 0 currentColor) drop-shadow(-0.25px 0 0 currentColor) drop-shadow(0 0.25px 0 currentColor) drop-shadow(0 -0.25px 0 currentColor);
   }
 }

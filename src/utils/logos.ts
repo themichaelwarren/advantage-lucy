@@ -11,13 +11,15 @@ export interface Logo {
   ratio: number;
   /** Header height relative to the others (1 = same); a very wide logo goes below 1 so it doesn't crowd the menu */
   height?: number;
+  /** Optional second layer drawn on top in the ink colour (outline over the accent fill); also a mask SVG with the same viewBox */
+  outline?: string;
   name: { en: string; ja: string };
 }
 
 export const LOGOS: Logo[] = [
   { id: 'citrus', file: '/img/logo-citrus.svg', ratio: 1928 / 316, name: { en: 'Citrus', ja: 'シトラス' } },
   { id: 'hello-mate', file: '/img/logo-hello-mate.svg', ratio: 1109 / 180, name: { en: 'Hello mate!', ja: 'Hello mate!' } },
-  { id: 'fanfare', file: '/img/logo-fanfare.svg', ratio: 3653 / 393, height: 0.72, name: { en: 'Fanfare', ja: 'ファンファーレ' } },
+  { id: 'fanfare', file: '/img/logo-fanfare.svg', ratio: 3650 / 391, height: 0.72, outline: '/img/logo-fanfare-outline.svg', name: { en: 'Fanfare', ja: 'ファンファーレ' } },
 ];
 
 export const logoById = (id?: string | null) => LOGOS.find(l => l.id === id) || LOGOS[0];

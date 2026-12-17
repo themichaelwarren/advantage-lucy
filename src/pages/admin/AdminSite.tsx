@@ -61,8 +61,8 @@ export default function AdminSite() {
                 onClick={() => pick(l.id)}
                 disabled={current === null || !!saving}
               >
-                <span className="lu-logo-pick-light"><span className="lu-logo-pick-ink" style={{ color: accents[i] }}><span className="lu-logo-pick-mark" style={mark} /></span></span>
-                <span className="lu-logo-pick-dark"><span className="lu-logo-pick-ink" style={{ color: accents[i] }}><span className="lu-logo-pick-mark" style={mark} /></span></span>
+                <span className="lu-logo-pick-light"><span className={`lu-logo-pick-ink${l.outline ? ' is-duo' : ''}`} style={{ color: accents[i] }}><span className="lu-logo-pick-mark" style={mark}>{l.outline && <span className="lu-logo-pick-outline" style={{ ['--logo-o' as string]: `url(${l.outline})`, background: '#1d1b16' } as CSSProperties} />}</span></span></span>
+                <span className="lu-logo-pick-dark"><span className={`lu-logo-pick-ink${l.outline ? ' is-duo' : ''}`} style={{ color: accents[i] }}><span className="lu-logo-pick-mark" style={mark}>{l.outline && <span className="lu-logo-pick-outline" style={{ ['--logo-o' as string]: `url(${l.outline})`, background: '#f5f2ec' } as CSSProperties} />}</span></span></span>
                 <span className="lu-logo-pick-foot">
                   <strong>{l.name[locale]}</strong>
                   {on ? <span className="lu-tag is-link"><Icon name="check" /> {s.siteLogoInUse}</span>
